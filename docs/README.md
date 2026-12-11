@@ -2,6 +2,7 @@
 
 - [Project scope and assumptions](requirements/scope.md)
 - [Backend architecture and data models](architecture/system-overview.md)
+- [Frontend architecture and testing](architecture/frontend-overview.md)
 - [REST API contract](api/contract.md)
 - [Frontend integration guide](development/frontend-integration.md)
 - [Local development workflow](development/workflow.md)
