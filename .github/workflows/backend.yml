@@ -1,0 +1,47 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+      - name: Check Python source
+        run: python -m compileall -q app tests
+      - name: Verify synthetic capture reproducibility
+        run: |
+          fixtures_dir=$(mktemp -d)
+          python ../tests/fixtures/generate_captures.py --output "$fixtures_dir"
+          cmp ../tests/fixtures/sample.pcap "$fixtures_dir/sample.pcap"
+          cmp ../tests/fixtures/sample.pcapng "$fixtures_dir/sample.pcapng"
+      - name: Run unit and API integration tests
+        run: python -m pytest --cov=app --cov-report=term-missing

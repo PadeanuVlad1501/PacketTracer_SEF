@@ -1,19 +1,11 @@
-# PacketTracer Documentation
+# Packet Detective documentation
 
-## Requirements
-- [Project Scope](requirements/scope.md)
-
-## Architecture
-- [System Overview](architecture/system-overview.md)
-
-## Development
-- [Development Workflow](development/workflow.md)
-
-## Quality Assurance
-- [Testing Strategy](qa/test-strategy.md)
-
-## Project Management
-- [Backlog](management/backlog.md)
-
-## Architecture Decisions
-- [ADR-0001: Monorepo](decisions/0001-monorepo.md)
+- [Project scope and assumptions](requirements/scope.md)
+- [Backend architecture and data models](architecture/system-overview.md)
+- [REST API contract](api/contract.md)
+- [Frontend integration guide](development/frontend-integration.md)
+- [Local development workflow](development/workflow.md)
+- [Testing strategy](qa/test-strategy.md)
+- [Backlog and ownership](management/backlog.md)
+- [ADR 0001 · Monorepo](decisions/0001-monorepo.md)
+- [ADR 0002 · Bounded capture uploads and in-memory results](decisions/0002-capture-storage.md)

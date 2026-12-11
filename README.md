@@ -1,45 +1,39 @@
-# PacketTracer SEF
+# Packet Detective
 
-Network Traffic Analysis and Visualization Platform
+Packet Detective is a university software engineering project for analyzing and visualizing packet captures. The backend accepts PCAP and PCAPNG files and serves packet metadata, endpoints, bidirectional flows, traffic statistics, a timeline, and a communication graph through a REST API.
 
-## Overview
+## Run the backend locally
 
-This is an educational software engineering
-project focused on network traffic analysis and visualization.
+Use Python 3.12. From the repository root on Linux or macOS:
 
-The application will allow users to inspect PCAP files,
-analyze network protocols, identify communication flows
-and visualize traffic patterns.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cd backend
+python -m pip install -r requirements-dev.txt
+python -m uvicorn app.main:app --reload
+```
 
-## Technology Stack
+Open [Swagger UI](http://127.0.0.1:8000/docs) or check the service from a second terminal:
 
-### Backend
-- Python
-- FastAPI
-- Scapy
+```bash
+curl http://127.0.0.1:8000/api/v1/health
+```
 
-### Frontend
-- React
-- TypeScript
-- Vite
+From `backend/`, run tests with coverage:
 
-### Testing
-- pytest
-- Vitest
-- GitHub Actions
+```bash
+python -m pytest --cov=app --cov-report=term-missing
+```
 
-## Project Structure
+## Repository guide
 
-- `backend/` - API and traffic analysis
-- `frontend/` - User interface
-- `tests/` - Shared testing resources
-- `docs/` - Project documentation
-- `.github/` - CI workflows
+| Path | Purpose |
+| --- | --- |
+| `backend/` | FastAPI application, Scapy capture reader, analysis modules, and pytest suite |
+| `frontend/` | Web client owned by Octav |
+| `tests/fixtures/` | Synthetic demo captures and generator |
+| `docs/` | Scope, architecture, API contracts, and development documentation |
+| `.github/workflows/backend.yml` | Automated backend checks |
 
-## Development Status
-
-Project initialization.
-
-## Documentation
-
-See [Project Documentation](docs/README.md).
+See the [API contract](docs/api/contract.md), [frontend integration guide](docs/development/frontend-integration.md), and [full documentation index](docs/README.md).
