@@ -26,14 +26,42 @@ From `backend/`, run tests with coverage:
 python -m pytest --cov=app --cov-report=term-missing
 ```
 
+## Run the frontend locally
+
+Use Python 3.12 in a separate virtual environment under `frontend/` (with the backend running on `http://127.0.0.1:8000`). From `frontend/`:
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-dev.txt
+.venv/bin/python src/main.py
+```
+
+Or with standard `python3.12`:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python src/main.py
+```
+
+Open [Packet Detective UI](http://127.0.0.1:8080).
+
+From `frontend/`, run unit and UI tests with coverage:
+
+```bash
+.venv/bin/python -m pytest -m "not e2e" --cov=src --cov-report=term-missing
+```
+
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
 | `backend/` | FastAPI application, Scapy capture reader, analysis modules, and pytest suite |
-| `frontend/` | Web client owned by Octav |
+| `frontend/` | NiceGUI web client and tests owned by Octav |
 | `tests/fixtures/` | Synthetic demo captures and generator |
 | `docs/` | Scope, architecture, API contracts, and development documentation |
 | `.github/workflows/backend.yml` | Automated backend checks |
+| `.github/workflows/frontend.yml` | Automated frontend checks |
 
-See the [API contract](docs/api/contract.md), [frontend integration guide](docs/development/frontend-integration.md), and [full documentation index](docs/README.md).
+See the [API contract](docs/api/contract.md), [frontend integration guide](docs/development/frontend-integration.md), [frontend workflow](docs/development/frontend-workflow.md), and [full documentation index](docs/README.md).
