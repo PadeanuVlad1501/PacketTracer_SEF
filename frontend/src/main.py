@@ -48,4 +48,5 @@ if __name__ in {"__main__", "__mp_main__"}:
         port=active_settings.frontend_port,
         title="Packet Detective",
         reload=False,
+        show=False,
     )
