@@ -8,7 +8,7 @@ import pytest
 
 from services.api_client import PacketDetectiveClient
 from services.errors import ApiError, BackendConnectionError
-from services.models import TrafficFilter
+from services.models import TrafficFilter, parse_traffic_filter
 from tests.fixtures_data import (
     SAMPLE_CAPTURE,
     SAMPLE_CAPTURE_ID,
@@ -221,6 +221,10 @@ def test_traffic_filter_validates_port_range() -> None:
         TrafficFilter(port=-1)
     with pytest.raises(ValueError, match="port"):
         TrafficFilter(port=65536)
+    with pytest.raises(ValueError, match="port"):
+        parse_traffic_filter(ip="192.0.2.1", raw_port="abc", protocol="TCP")
+    parsed = parse_traffic_filter(ip=" 192.0.2.1 ", raw_port=" 443 ", protocol=" tcp ")
+    assert parsed == TrafficFilter(ip="192.0.2.1", port=443, protocol="tcp")
 
 
 async def test_client_validates_paging_and_timeline_bounds() -> None:
