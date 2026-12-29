@@ -156,3 +156,20 @@ class TrafficFilter:
         if self.protocol is not None:
             params["protocol"] = self.protocol
         return params
+
+
+def parse_traffic_filter(
+    *,
+    ip: str | None,
+    raw_port: str | None,
+    protocol: str | None,
+) -> TrafficFilter:
+    """Parse raw UI text inputs into a validated TrafficFilter."""
+    port_text = (raw_port or "").strip()
+    parsed_port: int | None = None
+    if port_text:
+        try:
+            parsed_port = int(port_text)
+        except ValueError as exc:
+            raise ValueError("port must be an integer between 0 and 65535") from exc
+    return TrafficFilter(ip=ip, port=parsed_port, protocol=protocol)

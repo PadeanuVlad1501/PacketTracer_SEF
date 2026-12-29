@@ -42,3 +42,8 @@ def format_protocols(protocols: list[str]) -> str:
     if not protocols:
         return "—"
     return ", ".join(protocols)
+
+
+def format_traffic_count(packet_count: int, byte_count: int) -> str:
+    """Render packet and byte counters consistently."""
+    return f"{packet_count} pkts / {format_bytes(byte_count)}"

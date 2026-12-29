@@ -15,11 +15,13 @@ class TopBar:
         *,
         on_select_capture: Callable[[str], Awaitable[None]],
         on_request_upload: Callable[[], None],
+        on_request_refresh: Callable[[], Awaitable[None]],
         on_request_delete: Callable[[], None],
         on_retry_health: Callable[[], Awaitable[None]],
     ) -> None:
         self._on_select_capture = on_select_capture
         self._on_request_upload = on_request_upload
+        self._on_request_refresh = on_request_refresh
         self._on_request_delete = on_request_delete
         self._on_retry_health = on_retry_health
 
@@ -50,6 +52,12 @@ class TopBar:
                     .props("color=primary unelevated")
                     .mark("upload-button")
                 )
+                self.refresh_button = (
+                    ui.button("Refresh", icon="refresh", on_click=self._on_request_refresh)
+                    .props("color=secondary outline")
+                    .mark("refresh-capture-button")
+                )
+                self.refresh_button.disable()
                 self.delete_button = (
                     ui.button("Delete", icon="delete", on_click=self._on_request_delete)
                     .props("color=negative outline")
@@ -76,8 +84,10 @@ class TopBar:
         }
         self.capture_select.set_options(options, value=active_capture_id)
         if active_capture_id is None:
+            self.refresh_button.disable()
             self.delete_button.disable()
         else:
+            self.refresh_button.enable()
             self.delete_button.enable()
 
     async def _handle_select_change(self, event: object) -> None:
