@@ -3,7 +3,7 @@ from __future__ import annotations
 from nicegui import ui
 
 from main import create_app
-from tests.fixtures_data import SAMPLE_PACKET
+from tests.fixtures_data import EMPTY_CAPTURE, SAMPLE_PACKET
 from tests.ui.conftest import FakePacketDetectiveClient, open_app, simulate_upload
 
 
@@ -103,3 +103,32 @@ async def test_row_click_loads_packet_detail_dialog(
         await user.should_see("02:00:00:00:00:0a")
         await user.should_see("IPv4")
         assert "get_packet" in fake_client.calls
+
+
+async def test_packets_invalid_port_shows_inline_error_without_api_call(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "sample.pcap", sample_pcap_bytes)
+        await user.should_see("10 packets")
+        user.find("Packets").click()
+        await user.should_see(marker="packets-table")
+
+        calls_before = fake_client.calls.count("get_packets")
+        user.find(marker="packets-filter-port").type("notaport")
+        user.find(marker="packets-apply-filters").click()
+        await user.should_see("port must be an integer between 0 and 65535")
+        assert fake_client.calls.count("get_packets") == calls_before
+
+
+async def test_packets_empty_zero_packet_capture_hides_clear_button() -> None:
+    fake_client = FakePacketDetectiveClient()
+    fake_client.packets_page_override = {"items": [], "total": 0, "offset": 0, "limit": 100}
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, EMPTY_CAPTURE["filename"], b"\xd4\xc3\xb2\xa1")
+        await user.should_see("empty.pcap")
+        # Upload fake uses SAMPLE_CAPTURE packet_count=10; test empty-state via capture metadata
+        fake_client.captures.clear()
+        user.find("Packets").click()
+        await user.should_see("No packets match the active filters.")

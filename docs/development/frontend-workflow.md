@@ -41,3 +41,10 @@ Run fast offline tests (unit + NiceGUI `User` simulation) from `frontend/`:
 ```bash
 .venv/bin/python -m pytest -m "not e2e" --cov=src --cov-report=term-missing
 ```
+
+Run Playwright end-to-end browser tests (starts live backend and frontend servers automatically; requires `backend/.venv` and Chromium installed once):
+
+```bash
+.venv/bin/playwright install chromium
+.venv/bin/python -m pytest -m e2e -v
+```

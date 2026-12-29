@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from main import create_app
-from services.errors import ApiError
+from services.errors import ApiError, BackendConnectionError
 from tests.ui.conftest import FakePacketDetectiveClient, open_app, simulate_upload
 
 
@@ -103,3 +103,56 @@ async def test_delete_active_capture_clears_workspace(
         user.find("Confirm delete").click()
         await user.should_see("Upload a PCAP or PCAPNG capture to begin.")
         assert len(fake_client.deleted_ids) == 1
+
+
+async def test_invalid_capture_422_shows_message_without_retry(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    fake_client.upload_errors.append(
+        ApiError(422, "invalid_capture", "The capture is malformed or truncated.")
+    )
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "corrupt.pcap", sample_pcap_bytes)
+
+        await user.should_see("The capture is malformed or truncated.")
+        await user.should_not_see("Retry upload")
+
+
+async def test_upload_connection_error_offers_retry_and_recovers(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    fake_client.upload_errors.append(
+        BackendConnectionError("Could not reach the Packet Detective backend.")
+    )
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "retry-net.pcap", sample_pcap_bytes)
+
+        await user.should_see("Could not reach the Packet Detective backend.")
+        await user.should_see("Retry upload")
+
+        user.find("Retry upload").click()
+        await user.should_see("retry-net.pcap")
+        await user.should_not_see("Could not reach the Packet Detective backend.")
+        assert len(fake_client.uploaded_files) == 2
+
+
+async def test_switching_between_uploaded_captures_reloads_data(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "first.pcap", sample_pcap_bytes)
+        await user.should_see("first.pcap")
+
+        user.find(marker="upload-button").click()
+        await simulate_upload(user, "second.pcap", sample_pcap_bytes)
+        await user.should_see("second.pcap")
+
+        calls_before = fake_client.calls.count("get_statistics")
+        user.find(marker="capture-select").click()
+        user.find("first.pcap (10 pkts)").click()
+
+        await user.should_see("first.pcap (PCAP, 766 B)")
+        assert fake_client.calls.count("get_statistics") == calls_before + 1

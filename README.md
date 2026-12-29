@@ -53,6 +53,13 @@ From `frontend/`, run unit and UI tests with coverage:
 .venv/bin/python -m pytest -m "not e2e" --cov=src --cov-report=term-missing
 ```
 
+Run Playwright end-to-end browser tests (starts live backend and frontend servers; install Chromium once first):
+
+```bash
+.venv/bin/playwright install chromium
+.venv/bin/python -m pytest -m e2e -v
+```
+
 ## Repository guide
 
 | Path | Purpose |

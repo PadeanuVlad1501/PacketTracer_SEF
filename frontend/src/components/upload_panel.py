@@ -128,30 +128,28 @@ class UploadPanel:
         self.capacity_row.clear()
         self.error_box.set_visibility(True)
 
+    def _render_capacity_buttons(self) -> None:
+        self.capacity_row.clear()
+        captures = self._get_known_captures()
+        if not captures:
+            return
+        with self.capacity_row:
+            for capture_id, meta in captures.items():
+                ui.button(
+                    f"Delete {meta.filename}",
+                    icon="delete_outline",
+                    on_click=lambda cid=capture_id: self._evict_capture(cid),
+                ).props("color=negative outline dense")
+
     def _show_retryable_error(self, message: str, *, show_capacity: bool) -> None:
         self.error_label.set_text(message)
         self.retry_button.set_visibility(True)
-        self.capacity_row.clear()
         if show_capacity:
-            captures = self._get_known_captures()
-            with self.capacity_row:
-                for capture_id, meta in captures.items():
-                    ui.button(
-                        f"Delete {meta.filename}",
-                        icon="delete_outline",
-                        on_click=lambda cid=capture_id: self._evict_capture(cid),
-                    ).props("color=negative outline dense")
+            self._render_capacity_buttons()
+        else:
+            self.capacity_row.clear()
         self.error_box.set_visibility(True)
 
     async def _evict_capture(self, capture_id: str) -> None:
         await self._on_delete_capture(capture_id)
-        self.capacity_row.clear()
-        captures = self._get_known_captures()
-        if captures:
-            with self.capacity_row:
-                for cid, meta in captures.items():
-                    ui.button(
-                        f"Delete {meta.filename}",
-                        icon="delete_outline",
-                        on_click=lambda target_id=cid: self._evict_capture(target_id),
-                    ).props("color=negative outline dense")
+        self._render_capacity_buttons()

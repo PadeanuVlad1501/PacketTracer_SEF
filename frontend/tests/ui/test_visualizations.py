@@ -119,3 +119,48 @@ async def test_graph_tab_layout_toggle_and_edge_pagination(
         await user.should_see(marker="graph-range", content="Edges 101–101 of 150")
         assert fake_client.last_graph_args is not None
         assert fake_client.last_graph_args["offset"] == 100
+
+
+async def test_timeline_invalid_bins_shows_inline_error(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "sample.pcap", sample_pcap_bytes)
+        await user.should_see("10 packets")
+
+        user.find("Timeline").click()
+        await user.should_see(marker="timeline-chart")
+
+        calls_before = fake_client.calls.count("get_timeline")
+        bins_input = next(iter(user.find(kind=ui.number, marker="timeline-bins-input").elements))
+        bins_input.value = 121
+        user.find(marker="timeline-apply-bins").click()
+        await user.should_see("Bins must be between 1 and 120.")
+        assert fake_client.calls.count("get_timeline") == calls_before
+
+
+async def test_graph_and_timeline_empty_states(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    fake_client.timeline_override = {
+        "buckets": [],
+        "untimestamped": {"packet_count": 0, "byte_count": 0},
+    }
+    fake_client.graph_override = {
+        "nodes": [],
+        "edges": [],
+        "total_edges": 0,
+        "offset": 0,
+        "limit": 100,
+    }
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "sample.pcap", sample_pcap_bytes)
+        await user.should_see("10 packets")
+
+        user.find("Timeline").click()
+        await user.should_see("No timestamped packets in this capture.")
+
+        user.find("Graph").click()
+        await user.should_see("No communication edges in this capture.")

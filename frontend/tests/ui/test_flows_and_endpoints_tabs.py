@@ -95,3 +95,41 @@ async def test_endpoints_tab_filter_and_inspect_packets_jump(
         assert fake_client.last_packets_args is not None
         assert fake_client.last_packets_args["offset"] == 0
         assert fake_client.last_packets_args["filters"].ip == "192.0.2.10"
+
+
+async def test_flows_invalid_port_and_clear_filters(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "sample.pcap", sample_pcap_bytes)
+        await user.should_see("10 packets")
+
+        user.find("Flows").click()
+        await user.should_see(marker="flows-table")
+
+        calls_before = fake_client.calls.count("get_flows")
+        user.find(marker="flows-filter-port").type("99999")
+        user.find(marker="flows-apply-filters").click()
+        await user.should_see("port must be between 0 and 65535")
+        assert fake_client.calls.count("get_flows") == calls_before
+
+        user.find(marker="flows-clear-filters").click()
+        await user.should_not_see("port must be between 0 and 65535")
+
+
+async def test_flows_and_endpoints_empty_filter_states(
+    sample_pcap_bytes: bytes,
+) -> None:
+    fake_client = FakePacketDetectiveClient()
+    fake_client.flows_page_override = {"items": [], "total": 0, "offset": 0, "limit": 100}
+    fake_client.endpoints_page_override = {"items": [], "total": 0, "offset": 0, "limit": 100}
+    async with open_app(fake_client, create_app) as user:
+        await simulate_upload(user, "sample.pcap", sample_pcap_bytes)
+        await user.should_see("10 packets")
+
+        user.find("Flows").click()
+        await user.should_see("No flows match the active filters.")
+
+        user.find("Endpoints").click()
+        await user.should_see("No endpoints match the IP filter.")
